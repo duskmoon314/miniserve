@@ -176,6 +176,9 @@ pub struct MiniserveConfig {
 
     #[cfg(not(feature = "tls"))]
     pub tls_rustls_config: Option<()>,
+
+    /// If enabled, will preview the PDF file instead of downloading it
+    pub preview_pdf: bool,
 }
 
 impl MiniserveConfig {
@@ -345,6 +348,7 @@ impl MiniserveConfig {
             tls_rustls_config: tls_rustls_server_config,
             compress_response: args.compress_response,
             show_exact_bytes,
+            preview_pdf: args.preview_pdf,
         })
     }
 }

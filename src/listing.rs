@@ -159,11 +159,21 @@ impl Breadcrumb {
 }
 
 pub async fn file_handler(req: HttpRequest) -> actix_web::Result<actix_files::NamedFile> {
-    let path = &req
-        .app_data::<web::Data<crate::MiniserveConfig>>()
-        .unwrap()
-        .path;
-    actix_files::NamedFile::open(path).map_err(Into::into)
+    let conf = req.app_data::<web::Data<crate::MiniserveConfig>>().unwrap();
+
+    actix_files::NamedFile::open(&conf.path)
+        .map(|file| {
+            if conf.preview_pdf && file.content_type() == &mime::APPLICATION_PDF {
+                let mut content_disposition = file.content_disposition().clone();
+
+                content_disposition.disposition = actix_web::http::header::DispositionType::Inline;
+
+                return file.set_content_disposition(content_disposition);
+            }
+
+            file
+        })
+        .map_err(Into::into)
 }
 
 /// List a directory and renders a HTML file accordingly
